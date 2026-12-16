@@ -1,5 +1,5 @@
 import hexRgb from 'hex-rgb';
-import type { SourceProps } from 'react-map-gl/maplibre';
+import type { LayerProps, SourceProps } from 'react-map-gl/maplibre';
 import type { LayerErrorInput } from '../hooks/errors';
 import type {
   LayerWithId,
@@ -15,6 +15,13 @@ import type {
   WMSSource,
   WMTSSource,
 } from '../types';
+
+type SourceWithoutChildren<T = SourceProps> = T extends unknown ? Omit<T, 'children'> : never;
+
+export type MaplibreSource = SourceWithoutChildren & {
+  children: LayerProps & { key?: string };
+  label?: LayerProps;
+};
 
 /**
  * Generic type for extracting specific values from vector legend value objects
@@ -45,7 +52,7 @@ const BAND_TYPES = {
  * @param titiler_api_url - Base URL for the TiTiler API
  * @returns MapLibre raster source configuration
  */
-function buildRasterLayer(layer: LayerWithId, titiler_api_url: string): SourceProps {
+function buildRasterLayer(layer: LayerWithId, titiler_api_url: string): MaplibreSource {
   try {
     const l = layer.layer as TitilerSource;
     const { bidx = BAND_TYPES.SINGLE, rescale, ...other } = l.titiler;
@@ -122,7 +129,7 @@ function buildRasterLayer(layer: LayerWithId, titiler_api_url: string): SourcePr
         id: layer.id,
         type: LAYER_TYPES.RASTER,
       },
-    } as SourceProps;
+    } as MaplibreSource;
   } catch (error) {
     console.error(`Failed to build raster layer ${layer.id}:`, error);
     throw error;
@@ -398,7 +405,7 @@ function createDefaultLayerStyle(type: string) {
  * @param layer - Layer configuration with PMTiles source
  * @returns MapLibre vector source configuration
  */
-function buildPMTilesLayer(layer: LayerWithId): SourceProps {
+function buildPMTilesLayer(layer: LayerWithId, labelId: string): MaplibreSource {
   try {
     const l = layer.layer as PMTileSource;
 
@@ -411,7 +418,7 @@ function buildPMTilesLayer(layer: LayerWithId): SourceProps {
       throw new Error(`Missing 'children' configuration for PMTiles layer ${layer.id}`);
     }
 
-    const { legend, type, ...children } = l.children;
+    const { legend, label, type, ...children } = l.children;
 
     // Validate layer type
     if (!type || !Object.values(LAYER_TYPES).includes(type as LayerType)) {
@@ -433,7 +440,33 @@ function buildPMTilesLayer(layer: LayerWithId): SourceProps {
 
     // Generate unique key for the layer
     result.children.key = `${layer.id}_${result.children.type}`;
-    return result as SourceProps;
+    return {
+      ...result,
+      ...(label && {
+        label: {
+          id: labelId,
+          type: 'symbol',
+          'source-layer': label['source-layer'],
+          ...(label.minzoom !== undefined && { minzoom: label.minzoom }),
+          ...(label.maxzoom !== undefined && { maxzoom: label.maxzoom }),
+          layout: {
+            'text-field': ['to-string', ['coalesce', ['get', label.field], '']],
+            'text-font': ['Open Sans Regular'],
+            'symbol-placement': 'point',
+            'text-anchor': label.anchor ?? 'center',
+            'text-offset': label.offset ?? [0, 0],
+            'text-size': label.size ?? 14,
+            'text-allow-overlap': false,
+            'text-padding': label.padding ?? 2,
+          },
+          paint: {
+            'text-color': label.color ?? '#222222',
+            'text-halo-color': label.haloColor ?? '#00000000',
+            'text-halo-width': label.haloWidth ?? 0,
+          },
+        },
+      }),
+    } as MaplibreSource;
   } catch (error) {
     console.error(`Failed to build PMTiles layer ${layer.id}:`, error);
     throw error;
@@ -445,7 +478,7 @@ function buildPMTilesLayer(layer: LayerWithId): SourceProps {
  * @param layer - Layer configuration with raster source
  * @returns MapLibre raster source configuration
  */
-function buildStandardRasterLayer(layer: LayerWithId): SourceProps {
+function buildStandardRasterLayer(layer: LayerWithId): MaplibreSource {
   try {
     const l = layer.layer as RasterSource;
 
@@ -467,7 +500,7 @@ function buildStandardRasterLayer(layer: LayerWithId): SourceProps {
         id: layer.id,
         type: LAYER_TYPES.RASTER,
       },
-    } as SourceProps;
+    } as MaplibreSource;
 
     return result;
   } catch (error) {
@@ -481,7 +514,7 @@ function buildStandardRasterLayer(layer: LayerWithId): SourceProps {
  * @param layer - Layer configuration with WMTS source
  * @returns MapLibre raster source configuration
  */
-function buildWMTSLayer(layer: LayerWithId): SourceProps {
+function buildWMTSLayer(layer: LayerWithId): MaplibreSource {
   try {
     const l = layer.layer as WMTSSource;
 
@@ -508,7 +541,7 @@ function buildWMTSLayer(layer: LayerWithId): SourceProps {
         id: layer.id,
         type: LAYER_TYPES.RASTER,
       },
-    } as SourceProps;
+    } as MaplibreSource;
 
     return result;
   } catch (error) {
@@ -522,7 +555,7 @@ function buildWMTSLayer(layer: LayerWithId): SourceProps {
  * @param layer - Layer configuration with WMS source
  * @returns MapLibre raster source configuration
  */
-function buildWMSLayer(layer: LayerWithId): SourceProps {
+function buildWMSLayer(layer: LayerWithId): MaplibreSource {
   try {
     const l = layer.layer as WMSSource;
 
@@ -577,7 +610,7 @@ function buildWMSLayer(layer: LayerWithId): SourceProps {
         id: layer.id,
         type: LAYER_TYPES.RASTER,
       },
-    } as SourceProps;
+    } as MaplibreSource;
 
     return result;
   } catch (error) {
@@ -590,7 +623,7 @@ function buildWMSLayer(layer: LayerWithId): SourceProps {
  * Result of converting layers to MapLibre sources
  */
 export interface ToMaplibreResult {
-  sources: SourceProps[];
+  sources: MaplibreSource[];
   errors: LayerErrorInput[];
 }
 
@@ -607,7 +640,8 @@ function layerToSource(
   _index: number,
   _array: LayerWithId[],
   titiler_api_url: string,
-): { source: SourceProps | null; error?: LayerErrorInput } {
+  labelId: string,
+): { source: MaplibreSource | null; error?: LayerErrorInput } {
   try {
     // Validate input
     if (!layer?.id) {
@@ -630,7 +664,7 @@ function layerToSource(
 
     // Handle PMTiles vector sources
     if ('pmtiles' === layer.layer.type) {
-      return { source: buildPMTilesLayer(layer) };
+      return { source: buildPMTilesLayer(layer, labelId) };
     }
 
     // Handle standard raster sources
@@ -683,9 +717,16 @@ export function toMaplibreSources(layers: LayerWithId[], titiler_api_url: string
     console.warn('toMaplibreSources: TiTiler API URL not provided - raster layers will fail');
   }
 
-  const results = layers.map((layer, index, array) => layerToSource(layer, index, array, titiler_api_url));
+  // Reserve all logical IDs before allocating internal IDs, including IDs resembling labels.
+  const usedIds = new Set(layers.map(layer => layer.id));
+  const results = layers.map((layer, index, array) => {
+    let labelId = `${layer.id}__label`;
+    while (usedIds.has(labelId)) labelId += '_';
+    usedIds.add(labelId);
+    return layerToSource(layer, index, array, titiler_api_url, labelId);
+  });
 
-  const sources = results.map(r => r.source).filter((source): source is SourceProps => source !== null);
+  const sources = results.map(r => r.source).filter((source): source is MaplibreSource => source !== null);
 
   const errors = results.map(r => r.error).filter((error): error is LayerErrorInput => error !== undefined);
 

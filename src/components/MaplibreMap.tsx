@@ -130,9 +130,10 @@ export default function Map() {
         <SidebarWidget position="top-right" />
       </MediaQuery>
       <ScaleControl />
-      {sources.map(({ id, children: { key, ...children }, ...props }) => (
-        <Source key={id} {...props}>
+      {sources.map(({ id, label, children: { key, ...children }, ...props }) => (
+        <Source key={id} id={id} {...props}>
           <Layer key={key as string} {...children} />
+          {label && <Layer key={label.id} {...label} />}
         </Source>
       ))}
       <DeckGLOverlay layers={layers} />

@@ -559,6 +559,82 @@
                                     },
                                     "additionalProperties": false
                                   },
+                                  "label": {
+                                    "type": "object",
+                                    "properties": {
+                                      "field": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Feature property used as label text"
+                                      },
+                                      "source-layer": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Dedicated label-point source-layer in the same PMTiles archive"
+                                      },
+                                      "anchor": {
+                                        "type": "string",
+                                        "enum": [
+                                          "center",
+                                          "left",
+                                          "right",
+                                          "top",
+                                          "bottom",
+                                          "top-left",
+                                          "top-right",
+                                          "bottom-left",
+                                          "bottom-right"
+                                        ]
+                                      },
+                                      "offset": {
+                                        "description": "Text offset in ems",
+                                        "type": "array",
+                                        "prefixItems": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "number"
+                                          }
+                                        ]
+                                      },
+                                      "size": {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0
+                                      },
+                                      "padding": {
+                                        "description": "Extra collision padding around each label, in pixels",
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "color": {
+                                        "type": "string"
+                                      },
+                                      "haloColor": {
+                                        "description": "Transparent by default",
+                                        "type": "string"
+                                      },
+                                      "haloWidth": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "minzoom": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 24
+                                      },
+                                      "maxzoom": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 24
+                                      }
+                                    },
+                                    "required": [
+                                      "field",
+                                      "source-layer"
+                                    ],
+                                    "additionalProperties": false
+                                  },
                                   "excludeFields": {
                                     "description": "List of field names to exclude from the info popup",
                                     "type": "array",
@@ -666,6 +742,82 @@
                                     },
                                     "additionalProperties": false
                                   },
+                                  "label": {
+                                    "type": "object",
+                                    "properties": {
+                                      "field": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Feature property used as label text"
+                                      },
+                                      "source-layer": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Dedicated label-point source-layer in the same PMTiles archive"
+                                      },
+                                      "anchor": {
+                                        "type": "string",
+                                        "enum": [
+                                          "center",
+                                          "left",
+                                          "right",
+                                          "top",
+                                          "bottom",
+                                          "top-left",
+                                          "top-right",
+                                          "bottom-left",
+                                          "bottom-right"
+                                        ]
+                                      },
+                                      "offset": {
+                                        "description": "Text offset in ems",
+                                        "type": "array",
+                                        "prefixItems": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "number"
+                                          }
+                                        ]
+                                      },
+                                      "size": {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0
+                                      },
+                                      "padding": {
+                                        "description": "Extra collision padding around each label, in pixels",
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "color": {
+                                        "type": "string"
+                                      },
+                                      "haloColor": {
+                                        "description": "Transparent by default",
+                                        "type": "string"
+                                      },
+                                      "haloWidth": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "minzoom": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 24
+                                      },
+                                      "maxzoom": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 24
+                                      }
+                                    },
+                                    "required": [
+                                      "field",
+                                      "source-layer"
+                                    ],
+                                    "additionalProperties": false
+                                  },
                                   "excludeFields": {
                                     "description": "List of field names to exclude from the info popup",
                                     "type": "array",
@@ -771,6 +923,82 @@
                                         }
                                       }
                                     },
+                                    "additionalProperties": false
+                                  },
+                                  "label": {
+                                    "type": "object",
+                                    "properties": {
+                                      "field": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Feature property used as label text"
+                                      },
+                                      "source-layer": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "Dedicated label-point source-layer in the same PMTiles archive"
+                                      },
+                                      "anchor": {
+                                        "type": "string",
+                                        "enum": [
+                                          "center",
+                                          "left",
+                                          "right",
+                                          "top",
+                                          "bottom",
+                                          "top-left",
+                                          "top-right",
+                                          "bottom-left",
+                                          "bottom-right"
+                                        ]
+                                      },
+                                      "offset": {
+                                        "description": "Text offset in ems",
+                                        "type": "array",
+                                        "prefixItems": [
+                                          {
+                                            "type": "number"
+                                          },
+                                          {
+                                            "type": "number"
+                                          }
+                                        ]
+                                      },
+                                      "size": {
+                                        "type": "number",
+                                        "exclusiveMinimum": 0
+                                      },
+                                      "padding": {
+                                        "description": "Extra collision padding around each label, in pixels",
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "color": {
+                                        "type": "string"
+                                      },
+                                      "haloColor": {
+                                        "description": "Transparent by default",
+                                        "type": "string"
+                                      },
+                                      "haloWidth": {
+                                        "type": "number",
+                                        "minimum": 0
+                                      },
+                                      "minzoom": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 24
+                                      },
+                                      "maxzoom": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 24
+                                      }
+                                    },
+                                    "required": [
+                                      "field",
+                                      "source-layer"
+                                    ],
                                     "additionalProperties": false
                                   },
                                   "excludeFields": {
