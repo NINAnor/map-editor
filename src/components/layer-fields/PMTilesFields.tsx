@@ -7,6 +7,7 @@ export function PMTilesFields({ form }: { form: any }) {
   const { t } = useTranslation();
   const { register, watch, control } = form;
   const childrenType = watch('layer.children.type');
+  const label = watch('layer.children.label');
 
   const { fields, append, remove } = useFieldArray({
     control,
@@ -55,6 +56,157 @@ export function PMTilesFields({ form }: { form: any }) {
           </label>
           <input type="text" className="input input-bordered w-full" {...register('layer.children.source-layer')} />
         </div>
+      </div>
+
+      <div className="bg-base-300 p-4 rounded-lg">
+        <h3 className="font-semibold mb-3">{t('map-labels', 'Map labels')}</h3>
+        <label className="label cursor-pointer justify-start gap-2">
+          <input
+            type="checkbox"
+            className="checkbox"
+            checked={!!label}
+            onChange={event =>
+              form.setValue(
+                'layer.children.label',
+                event.target.checked
+                  ? {
+                      field: '',
+                      'source-layer': `${watch('layer.children.source-layer')}_labels`,
+                    }
+                  : undefined,
+                {
+                  shouldDirty: true,
+                },
+              )
+            }
+          />
+          <span className="label-text">{t('enable-map-labels', 'Show labels with this layer')}</span>
+        </label>
+        {label && (
+          <div className="space-y-3 mt-3">
+            <label className="block">
+              <span className="label-text">{t('label-field', 'Text property')} *</span>
+              <input className="input input-bordered w-full" {...register('layer.children.label.field')} />
+            </label>
+            <label className="block">
+              <span className="label-text">{t('label-source-layer', 'Label-point source-layer')} *</span>
+              <input
+                className="input input-bordered w-full"
+                placeholder={`${watch('layer.children.source-layer') || 'fields'}_labels`}
+                {...register('layer.children.label.source-layer')}
+              />
+              <span className="text-sm text-base-content/60">
+                {t(
+                  'label-source-layer-help',
+                  'Use a dedicated point layer generated before tiling, in the same PMTiles archive.',
+                )}
+              </span>
+            </label>
+            {form.formState.errors.layer?.children?.label && (
+              <p className="text-error">
+                {t(
+                  'invalid-label-settings',
+                  'Provide a text property and valid label settings (max zoom must exceed min zoom).',
+                )}
+              </p>
+            )}
+            <label className="block">
+              <span className="label-text">{t('label-anchor', 'Anchor')}</span>
+              <select
+                className="select select-bordered w-full"
+                {...register('layer.children.label.anchor', { setValueAs: (value: string) => value || undefined })}
+              >
+                <option value="">{t('automatic', 'Automatic')}</option>
+                {[
+                  'center',
+                  'top',
+                  'bottom',
+                  'left',
+                  'right',
+                  'top-left',
+                  'top-right',
+                  'bottom-left',
+                  'bottom-right',
+                ].map(anchor => (
+                  <option key={anchor} value={anchor}>
+                    {anchor}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { field: 'size', title: t('label-size', 'Text size (px)'), min: 0.1, max: undefined, step: 1 },
+                { field: 'padding', title: t('label-padding', 'Label spacing (px)'), min: 0, max: undefined, step: 1 },
+                { field: 'minzoom', title: t('label-minzoom', 'Min zoom'), min: 0, max: 24, step: 0.1 },
+                { field: 'maxzoom', title: t('label-maxzoom', 'Max zoom (exclusive)'), min: 0, max: 24, step: 0.1 },
+                {
+                  field: 'haloWidth',
+                  title: t('label-halo-width', 'Halo width (px)'),
+                  min: 0,
+                  max: undefined,
+                  step: 0.5,
+                },
+              ].map(({ field, title, min, max, step }) => (
+                <label className="block" key={field}>
+                  <span className="label-text">{title}</span>
+                  <input
+                    type="number"
+                    className="input input-bordered w-full"
+                    min={min}
+                    max={max}
+                    step={step}
+                    {...register(`layer.children.label.${field}`, {
+                      setValueAs: (value: string) => (value === '' ? undefined : Number(value)),
+                    })}
+                  />
+                </label>
+              ))}
+            </div>
+            <label className="block">
+              <span className="label-text">{t('label-color', 'Text color')}</span>
+              <input
+                className="input input-bordered w-full"
+                placeholder="#222222"
+                {...register('layer.children.label.color', { setValueAs: (value: string) => value || undefined })}
+              />
+            </label>
+            <label className="block">
+              <span className="label-text">{t('label-halo-color', 'Halo color (transparent by default)')}</span>
+              <input
+                className="input input-bordered w-full"
+                placeholder="#00000000"
+                {...register('layer.children.label.haloColor', { setValueAs: (value: string) => value || undefined })}
+              />
+            </label>
+            <label className="block">
+              <span className="label-text">{t('label-offset', 'Offset X / Y (ems; negative Y moves up)')}</span>
+              <div className="flex gap-2">
+                {[0, 1].map(index => (
+                  <input
+                    key={index}
+                    type="number"
+                    step="0.1"
+                    aria-label={index === 0 ? 'Label offset X' : 'Label offset Y'}
+                    className="input input-bordered w-full"
+                    value={label.offset?.[index] ?? 0}
+                    onChange={event => {
+                      const offset = label.offset ? [...label.offset] : [0, 0];
+                      offset[index] = Number(event.target.value);
+                      form.setValue('layer.children.label.offset', offset, { shouldDirty: true });
+                    }}
+                  />
+                ))}
+              </div>
+            </label>
+            <p className="text-sm text-base-content/60">
+              {t(
+                'label-placement-help',
+                'Labels share visibility and ordering with geometry. Overlapping labels are hidden; missing text properties produce no label.',
+              )}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Exclude Fields configuration */}
