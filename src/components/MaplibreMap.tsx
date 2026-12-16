@@ -8,6 +8,7 @@ import {
   Layer,
   type MapLayerMouseEvent,
   Map as MaplibreMap,
+  type MapRef,
   NavigationControl,
   ScaleControl,
   Source,
@@ -22,7 +23,7 @@ import {
 } from '../hooks/app';
 import { useErrorStore } from '../hooks/errors';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import MediaQuery from 'react-responsive';
 import { toast } from 'react-toastify';
 import DeckGLOverlay from './DeckGLOverlay';
@@ -41,6 +42,7 @@ export default function Map() {
   const excludeFields = useLayerExcludeFields();
   const layerNames = useLayerNames();
   const popupLayout = usePopupLayout();
+  const mapRef = useRef<MapRef>(null);
   const addError = useErrorStore(state => state.addError);
   const [popup, setInfoPopup] = useState<PopupInfo | null>(null);
   const popupRef = useRef(popup);
@@ -50,6 +52,17 @@ export default function Map() {
     () => new Set(layers.filter(layer => layer.popup !== false).map(layer => layer.id)),
     [layers],
   );
+
+  useLayoutEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    // React sibling order alone does not move existing MapLibre layers.
+    // Apply the full order before paint, including unchanged neighbor pairs.
+    for (const source of sources) {
+      const id = source.children.id as string;
+      if (map.getLayer(id)) map.moveLayer(id);
+    }
+  }, [sources]);
 
   // Display layer conversion errors
   useEffect(() => {
@@ -102,6 +115,7 @@ export default function Map() {
 
   return (
     <MaplibreMap
+      ref={mapRef}
       mapStyle={basemap}
       initialViewState={initialViewState}
       onClick={onClick}
